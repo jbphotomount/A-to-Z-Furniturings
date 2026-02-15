@@ -1,0 +1,546 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ShoppingBag, Menu, X, Facebook, Instagram, Phone, MessageCircle, 
+  MapPin, Clock, CheckCircle2, ArrowRight, Star, Truck, Hammer, 
+  ShieldCheck, ChevronRight, Send, Trash2, Plus, Settings, 
+  LayoutDashboard, Sun, Moon, Search, Filter, Mail, Music,
+  Lock, LogOut, Edit, Save, Package, Image as ImageIcon, FileText,
+  Eye, ShoppingCart, ArrowLeft, XCircle, Upload, Play, Video
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// --- MAIN APP COMPONENT ---
+
+export default function App() {
+  // --- GLOBAL STATE (THE DATABASE) ---
+  const [config, setConfig] = useState({
+    businessName: "A2Z Furniture",
+    whatsapp: "+254796285051",
+    location: "Next to Mount Ergon Plaza, Ruiru Bypass, Kenya",
+    deliveryTime: "4–6 days for customized products",
+    accentColor: "#FF8C00",
+    tiktok: "A to Z furniture"
+  });
+
+  const [products, setProducts] = useState([
+    { id: 1, name: "Modern L-Shape Sofa", price: 85000, category: "Living Room", type: 'image', image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80", description: "Premium fabric finish with high-density foam for maximum comfort." },
+    { id: 2, name: "Elegant King Bed", price: 120000, category: "Bedroom", type: 'image', image: "https://images.unsplash.com/photo-1505693419148-ad3b471e4c51?auto=format&fit=crop&q=80", description: "Solid mahogany frame with custom velvet upholstery." },
+    { id: 3, name: "Executive Office Desk", price: 45000, category: "Office", type: 'image', image: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&q=80", description: "Treated oak with integrated cable management." },
+  ]);
+
+  const [portfolio, setPortfolio] = useState([
+    { id: 1, title: "Garden City Apartment", category: "Residential", type: 'image', image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&q=80" },
+    { id: 2, title: "Ruiru Bypass Office", category: "Commercial", type: 'image', image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80" },
+  ]);
+
+  // --- UI STATE ---
+  const [page, setPage] = useState('home');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [cart, setCart] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeAdminTab, setActiveAdminTab] = useState('Settings');
+
+  // --- HELPERS ---
+  const navigate = (p, data = null) => {
+    setPage(p);
+    if (data) setSelectedProduct(data);
+    setIsMenuOpen(false);
+    window.scrollTo(0, 0);
+  };
+
+  const addToCart = (product) => {
+    setCart([...cart, product]);
+  };
+
+  const removeFromCart = (index) => {
+    const newCart = [...cart];
+    newCart.splice(index, 1);
+    setCart(newCart);
+  };
+
+  const handleFileUpload = (e, callback) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        callback(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // --- COMPONENTS ---
+
+  const Button = ({ children, onClick, variant = "primary", className = "", icon: Icon }) => {
+    const base = "px-6 py-3 rounded-md font-bold transition-all flex items-center justify-center gap-2 active:scale-95 text-xs uppercase tracking-widest cursor-pointer";
+    const variants = {
+      primary: `bg-[#FF8C00] text-black hover:brightness-110`,
+      secondary: "bg-zinc-800 text-white hover:bg-zinc-700",
+      outline: `border border-[#FF8C00] text-[#FF8C00] hover:bg-[#FF8C00] hover:text-black`,
+      danger: "bg-red-600 text-white hover:bg-red-700",
+      tiktok: "bg-black border border-zinc-700 text-white hover:bg-zinc-900"
+    };
+    return (
+      <button onClick={onClick} className={`${base} ${variants[variant]} ${className}`}>
+        {children} {Icon && <Icon size={16} />}
+      </button>
+    );
+  };
+
+  const MediaRenderer = ({ type, src, className }) => {
+    if (type === 'video') {
+      return (
+        <video 
+          src={src} 
+          className={className} 
+          autoPlay 
+          muted 
+          loop 
+          playsInline
+        />
+      );
+    }
+    return <img src={src} className={className} alt="Media content" />;
+  };
+
+  // --- PAGE: PRODUCT DETAIL ---
+  const ProductDetail = ({ product }) => (
+    <div className="py-24 container mx-auto px-6">
+      <button onClick={() => navigate('shop')} className="flex items-center gap-2 text-zinc-400 mb-8 hover:text-white">
+        <ArrowLeft size={20} /> Back to Shop
+      </button>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <div className="rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-900 relative">
+          <MediaRenderer type={product.type} src={product.image} className="w-full h-[500px] object-cover" />
+          {product.type === 'video' && (
+            <div className="absolute top-4 right-4 bg-black/50 p-2 rounded-full">
+               <Video size={16} className="text-[#FF8C00]" />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col justify-center">
+          <span className="text-[#FF8C00] font-bold uppercase tracking-widest text-xs mb-4">{product.category}</span>
+          <h1 className="text-5xl font-bold mb-6">{product.name}</h1>
+          <p className="text-3xl font-light text-zinc-300 mb-8">KES {product.price.toLocaleString()}</p>
+          <div className="bg-zinc-900/50 p-6 rounded-xl border border-zinc-800 mb-8">
+            <h4 className="text-xs uppercase font-black text-zinc-500 mb-2">Detailed Specifications</h4>
+            <p className="text-zinc-400 text-lg leading-relaxed">{product.description}</p>
+          </div>
+          <div className="flex gap-4">
+            <Button onClick={() => addToCart(product)} className="flex-1" icon={ShoppingCart}>Add to Cart</Button>
+            <Button variant="outline" onClick={() => window.open(`https://wa.me/${config.whatsapp.replace('+', '')}?text=Hi, I am interested in the ${product.name}`)}>Inquire via WA</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  // --- PAGE: ADMIN PANEL ---
+  const AdminPanel = () => {
+    const [newProduct, setNewProduct] = useState({ name: '', price: '', category: '', image: '', description: '', type: 'image' });
+    const [newPortfolio, setNewPortfolio] = useState({ title: '', category: '', image: '', type: 'image' });
+
+    const handleAddProduct = () => {
+      if(!newProduct.image) return alert("Please upload a file first");
+      setProducts([...products, { ...newProduct, id: Date.now(), price: Number(newProduct.price) }]);
+      setNewProduct({ name: '', price: '', category: '', image: '', description: '', type: 'image' });
+    };
+
+    const handleAddPortfolio = () => {
+      if(!newPortfolio.image) return alert("Please upload a file first");
+      setPortfolio([...portfolio, { ...newPortfolio, id: Date.now() }]);
+      setNewPortfolio({ title: '', category: '', image: '', type: 'image' });
+    };
+
+    return (
+      <div className="py-24 container mx-auto px-6">
+        <div className="flex justify-between items-center mb-12">
+          <h1 className="text-4xl font-bold flex items-center gap-4"><Settings className="text-[#FF8C00]" /> Studio Manager</h1>
+          <Button variant="secondary" onClick={() => setIsAdmin(false)}>Exit Admin</Button>
+        </div>
+
+        <div className="flex gap-4 mb-8 overflow-x-auto pb-2">
+          {['Settings', 'Products', 'Portfolio'].map(tab => (
+            <button 
+              key={tab} 
+              onClick={() => setActiveAdminTab(tab)}
+              className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest border ${activeAdminTab === tab ? 'bg-[#FF8C00] text-black border-[#FF8C00]' : 'border-zinc-800 text-zinc-500'}`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {activeAdminTab === 'Settings' && (
+          <div className="bg-zinc-900 p-8 rounded-2xl border border-zinc-800 space-y-6 max-w-2xl">
+            <h2 className="text-xl font-bold">Global Branding & Socials</h2>
+            <div>
+              <label className="block text-xs text-zinc-500 uppercase font-bold mb-2">Business Name</label>
+              <input value={config.businessName} onChange={e => setConfig({...config, businessName: e.target.value})} className="w-full bg-zinc-800 border border-zinc-700 p-3 rounded" />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-500 uppercase font-bold mb-2">WhatsApp Number</label>
+              <input value={config.whatsapp} onChange={e => setConfig({...config, whatsapp: e.target.value})} className="w-full bg-zinc-800 border border-zinc-700 p-3 rounded" />
+            </div>
+            <div>
+              <label className="block text-xs text-zinc-500 uppercase font-bold mb-2">TikTok Handle</label>
+              <input value={config.tiktok} onChange={e => setConfig({...config, tiktok: e.target.value})} className="w-full bg-zinc-800 border border-zinc-700 p-3 rounded" placeholder="A to Z furniture" />
+            </div>
+            <Button icon={Save}>Update Site Identity</Button>
+          </div>
+        )}
+
+        {activeAdminTab === 'Products' && (
+          <div className="space-y-12">
+            <div className="bg-zinc-900 p-8 rounded-2xl border border-zinc-800">
+              <h2 className="text-xl font-bold mb-6">Direct Upload Product</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input placeholder="Product Name" className="bg-zinc-800 p-3 rounded text-white" value={newProduct.name} onChange={e => setNewProduct({...newProduct, name: e.target.value})} />
+                <input placeholder="Price (KES)" type="number" className="bg-zinc-800 p-3 rounded text-white" value={newProduct.price} onChange={e => setNewProduct({...newProduct, price: e.target.value})} />
+                <input placeholder="Category" className="bg-zinc-800 p-3 rounded text-white" value={newProduct.category} onChange={e => setNewProduct({...newProduct, category: e.target.value})} />
+                
+                <div className="flex gap-2">
+                    <button onClick={() => setNewProduct({...newProduct, type: 'image'})} className={`flex-1 p-2 rounded text-[10px] font-black uppercase tracking-widest ${newProduct.type === 'image' ? 'bg-[#FF8C00] text-black' : 'bg-zinc-800'}`}>Image</button>
+                    <button onClick={() => setNewProduct({...newProduct, type: 'video'})} className={`flex-1 p-2 rounded text-[10px] font-black uppercase tracking-widest ${newProduct.type === 'video' ? 'bg-[#FF8C00] text-black' : 'bg-zinc-800'}`}>Video</button>
+                </div>
+
+                <div className="relative group md:col-span-2">
+                  <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-700 rounded-xl cursor-pointer hover:border-[#FF8C00] bg-zinc-800 transition-colors">
+                    {newProduct.image ? (
+                        newProduct.type === 'video' ? <div className="text-[#FF8C00] font-bold">Video Ready</div> : <img src={newProduct.image} className="w-full h-full object-cover rounded-xl" />
+                    ) : (
+                        <div className="flex flex-col items-center">
+                            <Upload className="text-zinc-500 mb-2" />
+                            <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">Click to Upload {newProduct.type}</span>
+                        </div>
+                    )}
+                    <input type="file" className="hidden" accept={newProduct.type === 'video' ? 'video/*' : 'image/*'} onChange={(e) => handleFileUpload(e, (res) => setNewProduct({...newProduct, image: res}))} />
+                  </label>
+                </div>
+
+                <textarea placeholder="Description" className="bg-zinc-800 p-3 rounded text-white md:col-span-2" value={newProduct.description} onChange={e => setNewProduct({...newProduct, description: e.target.value})} />
+              </div>
+              <Button onClick={handleAddProduct} className="mt-6" icon={Plus}>Publish to Shop</Button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              <h2 className="text-xl font-bold uppercase tracking-widest text-xs text-zinc-500">Inventory</h2>
+              {products.map(p => (
+                <div key={p.id} className="flex items-center justify-between p-4 bg-zinc-900 border border-zinc-800 rounded-xl">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded overflow-hidden">
+                        <MediaRenderer type={p.type} src={p.image} className="w-full h-full object-cover" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold">{p.name}</h4>
+                      <p className="text-xs text-zinc-500">KES {p.price.toLocaleString()} • {p.type.toUpperCase()}</p>
+                    </div>
+                  </div>
+                  <button onClick={() => setProducts(products.filter(item => item.id !== p.id))} className="p-2 text-zinc-500 hover:text-red-500"><Trash2 size={18} /></button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeAdminTab === 'Portfolio' && (
+          <div className="space-y-12">
+            <div className="bg-zinc-900 p-8 rounded-2xl border border-zinc-800">
+              <h2 className="text-xl font-bold mb-6">Add to Portfolio</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input placeholder="Project Title" className="bg-zinc-800 p-3 rounded text-white" value={newPortfolio.title} onChange={e => setNewPortfolio({...newPortfolio, title: e.target.value})} />
+                <input placeholder="Category" className="bg-zinc-800 p-3 rounded text-white" value={newPortfolio.category} onChange={e => setNewPortfolio({...newPortfolio, category: e.target.value})} />
+                
+                <div className="flex gap-2">
+                    <button onClick={() => setNewPortfolio({...newPortfolio, type: 'image'})} className={`flex-1 p-2 rounded text-[10px] font-black uppercase tracking-widest ${newPortfolio.type === 'image' ? 'bg-[#FF8C00] text-black' : 'bg-zinc-800'}`}>Image</button>
+                    <button onClick={() => setNewPortfolio({...newPortfolio, type: 'video'})} className={`flex-1 p-2 rounded text-[10px] font-black uppercase tracking-widest ${newPortfolio.type === 'video' ? 'bg-[#FF8C00] text-black' : 'bg-zinc-800'}`}>Video</button>
+                </div>
+
+                <div className="md:col-span-2">
+                    <label className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-zinc-700 rounded-xl cursor-pointer hover:border-[#FF8C00] bg-zinc-800 transition-colors">
+                        {newPortfolio.image ? (
+                            newPortfolio.type === 'video' ? <div className="text-[#FF8C00] font-bold">Video Ready</div> : <img src={newPortfolio.image} className="w-full h-full object-cover rounded-xl" />
+                        ) : (
+                            <div className="flex flex-col items-center">
+                                <ImageIcon className="text-zinc-500 mb-2" size={32} />
+                                <span className="text-xs text-zinc-500 font-bold uppercase tracking-widest">Select {newPortfolio.type}</span>
+                            </div>
+                        )}
+                        <input type="file" className="hidden" accept={newPortfolio.type === 'video' ? 'video/*' : 'image/*'} onChange={(e) => handleFileUpload(e, (res) => setNewPortfolio({...newPortfolio, image: res}))} />
+                    </label>
+                </div>
+              </div>
+              <Button onClick={handleAddPortfolio} className="mt-6" icon={Plus}>Update Portfolio</Button>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {portfolio.map(item => (
+                <div key={item.id} className="relative group aspect-square rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900">
+                    <MediaRenderer type={item.type} src={item.image} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        <button onClick={() => setPortfolio(portfolio.filter(p => p.id !== item.id))} className="bg-red-600 p-2 rounded-full"><Trash2 size={16} /></button>
+                    </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // --- MAIN LAYOUT RENDER ---
+  return (
+    <div className="min-h-screen bg-black text-white selection:bg-[#FF8C00] selection:text-black">
+      
+      {/* NAV */}
+      <nav className="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-lg border-b border-zinc-900">
+        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('home')}>
+            <div className="bg-[#FF8C00] text-black font-black px-2 py-1 text-2xl tracking-tighter">A2Z</div>
+            <span className="text-2xl font-bold tracking-tight">{config.businessName.split(' ')[1] || 'Furniture'}</span>
+          </div>
+
+          <div className="hidden md:flex gap-8 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+            {['home', 'shop', 'portfolio', 'contact'].map(item => (
+              <button key={item} onClick={() => navigate(item)} className={`hover:text-[#FF8C00] transition-colors ${page === item ? 'text-[#FF8C00]' : ''}`}>
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate('order')} className="relative p-2 text-zinc-400 hover:text-white">
+              <ShoppingBag size={24} />
+              {cart.length > 0 && <span className="absolute top-0 right-0 bg-[#FF8C00] text-black text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center">{cart.length}</span>}
+            </button>
+            <button onClick={() => setIsMenuOpen(true)} className="md:hidden"><Menu /></button>
+          </div>
+        </div>
+      </nav>
+
+      {/* PAGE CONTENT */}
+      <main className="pt-20">
+        {page === 'home' && (
+          <>
+            <section className="relative h-[85vh] flex items-center overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80" className="absolute inset-0 w-full h-full object-cover scale-105" alt="Hero" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black via-black/40 to-transparent"></div>
+              <div className="container mx-auto px-6 relative z-10">
+                <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
+                  <h1 className="text-6xl md:text-8xl font-black uppercase tracking-tighter mb-6 leading-[0.9]">
+                    Artisan <br/><span className="text-[#FF8C00]">Living.</span>
+                  </h1>
+                  <p className="text-zinc-400 max-w-md text-lg mb-8">{config.deliveryTime} from our Ruiru workshop to your living space.</p>
+                  <div className="flex flex-wrap gap-4">
+                    <Button onClick={() => navigate('shop')}>Enter Shop</Button>
+                    <Button variant="tiktok" icon={Music} onClick={() => window.open(`https://www.tiktok.com/search?q=${encodeURIComponent(config.tiktok)}`)}>
+                        Watch on TikTok
+                    </Button>
+                  </div>
+                </motion.div>
+              </div>
+            </section>
+
+            {/* NEW VIDEO SECTION ON HOME */}
+            <section className="py-24 bg-zinc-950 border-y border-zinc-900">
+               <div className="container mx-auto px-6 flex flex-col md:flex-row gap-12 items-center">
+                  <div className="flex-1">
+                    <h2 className="text-xs font-bold uppercase tracking-[0.3em] text-[#FF8C00] mb-4">Inside the Workshop</h2>
+                    <h3 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter mb-6">See how we build your dreams</h3>
+                    <p className="text-zinc-500 mb-8 max-w-md">Follow our process from raw timber to finished masterpiece. Every piece is handcrafted with precision and soul.</p>
+                    <Button variant="outline" icon={Play} onClick={() => navigate('portfolio')}>View Full Portfolio</Button>
+                  </div>
+                  <div className="flex-1 w-full aspect-video rounded-3xl overflow-hidden bg-zinc-900 border border-zinc-800 shadow-2xl relative group">
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-transparent transition-all pointer-events-none">
+                        <Play size={64} className="text-white opacity-50 group-hover:scale-110 transition-transform" />
+                    </div>
+                    {/* Fallback image if no video is set */}
+                    <img src="https://images.unsplash.com/photo-1581421315140-06717cf73550?auto=format&fit=crop&q=80" className="w-full h-full object-cover" />
+                  </div>
+               </div>
+            </section>
+
+            <section className="py-24 bg-black">
+              <div className="container mx-auto px-6 text-center mb-16">
+                <h2 className="text-xs font-bold uppercase tracking-[0.3em] text-[#FF8C00] mb-4">Curated Collection</h2>
+                <h3 className="text-4xl md:text-5xl font-bold uppercase tracking-tighter">New In Workshop</h3>
+              </div>
+              <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+                {products.slice(0, 3).map(p => (
+                  <div key={p.id} className="group cursor-pointer" onClick={() => navigate('product_detail', p)}>
+                    <div className="aspect-square overflow-hidden rounded-2xl bg-zinc-900 mb-6 border border-zinc-800 relative">
+                      <MediaRenderer type={p.type} src={p.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                      {p.type === 'video' && <div className="absolute bottom-4 right-4 bg-black/60 p-2 rounded-full"><Video size={14} /></div>}
+                    </div>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-bold text-xl mb-1">{p.name}</h4>
+                        <p className="text-zinc-500 text-sm">KES {p.price.toLocaleString()}</p>
+                      </div>
+                      <button className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center group-hover:bg-[#FF8C00] group-hover:text-black transition-colors">
+                        <ArrowRight size={18} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {page === 'shop' && (
+          <div className="py-24 container mx-auto px-6">
+            <h1 className="text-6xl font-black uppercase tracking-tighter mb-16">The Shop</h1>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+              {products.map(p => (
+                <div key={p.id} className="bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 flex flex-col">
+                  <div className="h-72 overflow-hidden relative group">
+                    <MediaRenderer type={p.type} src={p.image} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                      <Button onClick={() => navigate('product_detail', p)} icon={Eye} variant="secondary">View Details</Button>
+                    </div>
+                  </div>
+                  <div className="p-8 flex-1 flex flex-col">
+                    <div className="flex justify-between items-start mb-4">
+                      <h3 className="text-2xl font-bold">{p.name}</h3>
+                      <span className="text-[#FF8C00] font-bold">KES {p.price.toLocaleString()}</span>
+                    </div>
+                    <p className="text-zinc-500 text-sm mb-8 flex-1 line-clamp-2">{p.description}</p>
+                    <Button onClick={() => addToCart(p)} className="w-full" icon={ShoppingCart}>Add to Cart</Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {page === 'portfolio' && (
+            <div className="py-24 container mx-auto px-6">
+                <h1 className="text-6xl font-black uppercase tracking-tighter mb-16">Our Works</h1>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {portfolio.map(item => (
+                        <div key={item.id} className="relative group rounded-3xl overflow-hidden border border-zinc-900 h-96">
+                            <MediaRenderer type={item.type} src={item.image} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[2s]" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent p-10 flex flex-col justify-end">
+                                <span className="text-[#FF8C00] font-bold uppercase tracking-widest text-xs mb-2">{item.category}</span>
+                                <h3 className="text-3xl font-bold">{item.title}</h3>
+                                {item.type === 'video' && <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400 font-bold uppercase tracking-widest"><Video size={14} /> Full Experience Video</div>}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+
+        {page === 'order' && (
+          <div className="py-24 container mx-auto px-6 max-w-4xl">
+            <h1 className="text-6xl font-black uppercase tracking-tighter mb-12">Your Cart</h1>
+            {cart.length === 0 ? (
+              <div className="text-center py-20 bg-zinc-900 rounded-3xl border border-dashed border-zinc-800">
+                <p className="text-zinc-500 mb-8">Your cart is currently empty.</p>
+                <Button onClick={() => navigate('shop')}>Go Shopping</Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div className="lg:col-span-2 space-y-4">
+                  {cart.map((item, idx) => (
+                    <div key={idx} className="flex gap-4 bg-zinc-900 p-4 rounded-2xl border border-zinc-800">
+                      <div className="w-20 h-20 rounded-lg overflow-hidden">
+                        <MediaRenderer type={item.type} src={item.image} className="w-full h-full object-cover" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-bold">{item.name}</h4>
+                        <p className="text-[#FF8C00] font-bold text-sm">KES {item.price.toLocaleString()}</p>
+                      </div>
+                      <button onClick={() => removeFromCart(idx)} className="text-zinc-600 hover:text-red-500"><XCircle /></button>
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-zinc-900 p-8 rounded-3xl border border-zinc-800 h-fit">
+                  <h3 className="text-xl font-bold mb-6">Summary</h3>
+                  <div className="flex justify-between mb-4 text-zinc-400">
+                    <span>Subtotal</span>
+                    <span>KES {cart.reduce((a, b) => a + b.price, 0).toLocaleString()}</span>
+                  </div>
+                  <div className="border-t border-zinc-800 pt-4 mb-8 flex justify-between font-bold text-xl">
+                    <span>Total</span>
+                    <span className="text-[#FF8C00]">KES {cart.reduce((a, b) => a + b.price, 0).toLocaleString()}</span>
+                  </div>
+                  <Button className="w-full" onClick={() => window.open(`https://wa.me/${config.whatsapp.replace('+', '')}?text=Hi, I want to order: ${cart.map(i => i.name).join(', ')}`)}>Order via WhatsApp</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {page === 'product_detail' && selectedProduct && <ProductDetail product={selectedProduct} />}
+        {page === 'admin_login' && (
+          <div className="py-40 flex justify-center px-6">
+            <div className="bg-zinc-900 p-10 rounded-3xl border border-zinc-800 w-full max-w-md">
+              <h2 className="text-2xl font-bold mb-8 text-center">Owner Secure Login</h2>
+              <input type="password" placeholder="Passphrase" className="w-full bg-zinc-800 p-4 rounded-xl mb-6" onKeyDown={(e) => { if(e.key === 'Enter') { setIsAdmin(true); navigate('admin_dashboard'); } }} />
+              <Button className="w-full" onClick={() => { setIsAdmin(true); navigate('admin_dashboard'); }}>Unlock Access</Button>
+              <p className="text-[10px] text-center mt-6 text-zinc-600 uppercase tracking-widest">Authorized Personnel Only</p>
+            </div>
+          </div>
+        )}
+        {isAdmin && page === 'admin_dashboard' && <AdminPanel />}
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-zinc-950 pt-20 pb-10 border-t border-zinc-900">
+        <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+          <div className="col-span-1 md:col-span-2">
+            <h2 className="text-3xl font-black text-[#FF8C00] mb-6">A2Z.</h2>
+            <p className="text-zinc-500 max-w-sm">Premium bespoke furniture crafted for modern living. Designed in Kenya, built for the world.</p>
+            <div className="flex gap-4 mt-8">
+                <a href={`https://www.tiktok.com/@${config.tiktok.replace(/\s+/g, '').toLowerCase()}`} target="_blank" className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center hover:bg-[#FF8C00] hover:text-black transition-all">
+                    <Music size={18} />
+                </a>
+                <a href="#" className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center hover:bg-[#FF8C00] hover:text-black transition-all">
+                    <Instagram size={18} />
+                </a>
+                <a href="#" className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center hover:bg-[#FF8C00] hover:text-black transition-all">
+                    <Facebook size={18} />
+                </a>
+            </div>
+          </div>
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-zinc-300 mb-6">Pages</h4>
+            <ul className="space-y-4 text-zinc-500 text-sm">
+              <li><button onClick={() => navigate('shop')} className="hover:text-[#FF8C00]">Shop</button></li>
+              <li><button onClick={() => navigate('portfolio')} className="hover:text-[#FF8C00]">Portfolio</button></li>
+              <li><button className="hover:text-[#FF8C00]">Order Tracking</button></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-zinc-300 mb-6">Connect</h4>
+            <p className="text-zinc-500 text-sm mb-4">{config.location}</p>
+            <p className="text-white font-bold mb-4">{config.whatsapp}</p>
+            <Button variant="tiktok" icon={Music} onClick={() => window.open(`https://www.tiktok.com/search?q=${encodeURIComponent(config.tiktok)}`)}>
+                Follow @{config.tiktok}
+            </Button>
+          </div>
+        </div>
+        <div className="container mx-auto px-6 flex justify-between items-center text-[10px] text-zinc-700 uppercase tracking-widest font-bold">
+          <p>© 2024 {config.businessName}</p>
+          <button onDoubleClick={() => navigate('admin_login')} className="hover:text-zinc-500 cursor-default">Management</button>
+        </div>
+      </footer>
+
+      {/* MOBILE NAV OVERLAY */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-black p-10 flex flex-col justify-center gap-10">
+            <button onClick={() => setIsMenuOpen(false)} className="absolute top-10 right-10"><X size={32} /></button>
+            {['home', 'shop', 'portfolio', 'order'].map(item => (
+              <button key={item} onClick={() => navigate(item)} className="text-5xl font-black uppercase tracking-tighter hover:text-[#FF8C00]">{item}</button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
